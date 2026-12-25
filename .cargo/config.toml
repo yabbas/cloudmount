@@ -1,0 +1,5 @@
+# winfsp-sys generates its Rust bindings with bindgen, which needs libclang.
+# This points at the default LLVM install location (`winget install LLVM.LLVM`).
+# A LIBCLANG_PATH you set yourself takes precedence.
+[env]
+LIBCLANG_PATH = { value = "C:\\Program Files\\LLVM\\bin", force = false }

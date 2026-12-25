@@ -1,0 +1,30 @@
+[package]
+name = "cloudmount"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Mount AllDebrid, Google Drive and GitHub as a Windows drive, with in-place archive browsing and streaming"
+
+# Not "cloudmount.exe": Windows file names ignore case, so that would
+# collide with the tray app's CloudMount.exe in target\release.
+[[bin]]
+name = "cloudmount-cli"
+path = "src/main.rs"
+
+[features]
+default = ["unrar"]
+# Extract compressed RAR members (builds the unrar C++ library; needs MSVC/g++).
+unrar = ["cloudmount-core/unrar"]
+
+[dependencies]
+cloudmount-core = { path = "../core" }
+cloudmount-winmount = { path = "../winmount" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+ctrlc = "3"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winfsp = { version = "0.13", default-features = false, features = ["delayload"] }
+winresource = "0.1.34"

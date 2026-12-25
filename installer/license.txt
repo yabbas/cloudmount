@@ -1,0 +1,32 @@
+CloudMount
+==========
+
+CloudMount is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+CloudMount is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details:
+https://www.gnu.org/licenses/gpl-3.0.html
+
+
+Third-party components
+----------------------
+
+WinFsp - Windows File System Proxy
+  Copyright (C) Bill Zissimopoulos. https://winfsp.dev
+  Licensed under the GNU GPL version 3 with a FLOSS exception.
+  This installer may include the unmodified WinFsp installer (winfsp.msi).
+
+winfsp-rs (Rust bindings for WinFsp)
+  Licensed under the GNU GPL version 3.
+
+Other Rust libraries used by CloudMount are licensed under the MIT and/or
+Apache-2.0 licences (and compatible licences). See each crate's licence on
+https://crates.io.
+
+CloudMount reads your AllDebrid, Google Drive and GitHub accounts using the
+credentials you enter. They are stored only on this PC, in
+%APPDATA%\cloudmount.

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CloudMount Settings</title>
+<style>
+  :root {
+    --bg: #f3f3f3; --panel: #ffffff; --text: #1b1b1b; --muted: #5f6368; --line: #e1e1e1;
+    --accent: #2f80ed; --accent-text: #ffffff; --ok: #1e8e3e; --warn: #b26a00; --err: #c5221f;
+    --warn-bg: #fff4e0; --err-bg: #fdecea; --ok-bg: #e6f4ea; --info-bg: #e8f0fe; --input: #ffffff;
+    --nav-active: #e5effd; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 1px 6px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #202020; --panel: #2b2b2b; --text: #f0f0f0; --muted: #a8a8a8; --line: #3a3a3a;
+      --accent: #4c9aff; --accent-text: #0b1a2e; --ok: #6ccf8e; --warn: #f2b45a; --err: #ff8a80;
+      --warn-bg: #3a2f1c; --err-bg: #3d2322; --ok-bg: #1f3326; --info-bg: #1f2a3d; --input: #323232;
+      --nav-active: #2e3a4d; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text);
+         display: grid; grid-template-columns: 210px 1fr; grid-template-rows: 1fr auto; }
+  nav { grid-row: 1 / 3; padding: 18px 10px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 600; font-size: 16px; }
+  .brand svg { width: 30px; height: 30px; }
+  nav button { all: unset; cursor: pointer; padding: 9px 12px; border-radius: 6px; display: flex; gap: 10px; align-items: center; }
+  nav button:hover { background: var(--line); }
+  nav button.active { background: var(--nav-active); font-weight: 600; }
+  nav .spacer { flex: 1; }
+  nav .ver { color: var(--muted); font-size: 12px; padding: 0 12px; }
+  main { overflow-y: auto; padding: 22px 28px 28px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .row { display: grid; grid-template-columns: 220px 1fr; gap: 12px; align-items: center; padding: 7px 0; }
+  .row + .row { border-top: 1px solid var(--line); }
+  .row label.k { font-weight: 500; }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  input[type=text], input[type=password], input[type=number], select, textarea {
+    font: inherit; color: var(--text); background: var(--input); border: 1px solid var(--line);
+    border-bottom-color: color-mix(in srgb, var(--line) 40%, var(--muted)); border-radius: 5px; padding: 6px 9px; width: 100%; max-width: 440px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  textarea { min-height: 64px; resize: vertical; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+  .check input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); }
+  .radios { display: grid; gap: 8px; }
+  .radios label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .radios label:has(input:checked) { border-color: var(--accent); background: var(--nav-active); }
+  .radios input { margin-top: 3px; accent-color: var(--accent); }
+  button.btn { font: inherit; cursor: pointer; border-radius: 5px; padding: 6px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  button.btn:hover { filter: brightness(.96); }
+  button.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button.btn.danger { color: var(--err); }
+  button.btn:disabled { opacity: .5; cursor: default; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .banner { border-radius: 8px; padding: 12px 16px; margin-bottom: 14px; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+  .banner.warn { background: var(--warn-bg); } .banner.err { background: var(--err-bg); } .banner.info { background: var(--info-bg); } .banner.ok { background: var(--ok-bg); }
+  .banner p { margin: 2px 0 0; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; }
+  .pill.on { background: var(--ok-bg); color: var(--ok); } .pill.off { background: var(--line); color: var(--muted); } .pill.bad { background: var(--err-bg); color: var(--err); }
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .drive { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .drive .big { font-size: 26px; font-weight: 600; }
+  .acct { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 12px; background: var(--panel); box-shadow: var(--shadow); }
+  .acct header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .acct header .t { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .acct header .result { max-width: 45%; }
+  .acct .body { padding: 6px 16px 12px; }
+  .badge { white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 4px; color: #fff; }
+  .b-alldebrid { background: #f39c12; } .b-gdrive { background: #1a73e8; } .b-github { background: #24292f; } .b-local { background: #6b7280; }
+  .result { font-size: 13px; margin-left: 6px; }
+  .result.ok { color: var(--ok); } .result.err { color: var(--err); }
+  .add { display: flex; gap: 8px; flex-wrap: wrap; }
+  .empty { text-align: center; color: var(--muted); padding: 26px; border: 1px dashed var(--line); border-radius: 8px; margin-bottom: 14px; }
+  footer { grid-column: 2; border-top: 1px solid var(--line); background: var(--panel); padding: 10px 28px; display: flex; align-items: center; gap: 10px; }
+  footer .msg { flex: 1; color: var(--muted); }
+  footer .msg.dirty { color: var(--warn); font-weight: 600; }
+  a { color: var(--accent); cursor: pointer; text-decoration: none; } a:hover { text-decoration: underline; }
+  code { font-family: Consolas, monospace; font-size: 12.5px; background: var(--line); padding: 1px 5px; border-radius: 4px; }
+  ol.steps { margin: 6px 0 0 18px; padding: 0; color: var(--muted); font-size: 12.5px; }
+  #toast { position: fixed; right: 20px; bottom: 70px; max-width: 420px; padding: 10px 14px; border-radius: 8px; background: var(--text); color: var(--bg);
+           box-shadow: 0 4px 16px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; white-space: pre-line; }
+  #toast.show { opacity: 1; transform: none; }
+  .errors { white-space: pre-line; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: s .7s linear infinite; vertical-align: -2px; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">
+    <svg viewBox="0 0 32 32"><path fill="#2f80ed" d="M9 25h15a6 6 0 0 0 .6-11.97A8.5 8.5 0 0 0 8.2 15.1 5 5 0 0 0 9 25z"/></svg>
+    CloudMount
+  </div>
+  <button data-tab="general" class="active">🖴 General</button>
+  <button data-tab="accounts">👤 Accounts</button>
+  <button data-tab="performance">⚡ Performance</button>
+  <button data-tab="about">ℹ️ About</button>
+  <div class="spacer"></div>
+  <div class="ver" id="ver"></div>
+</nav>
+<main id="main"><p class="sub">Loading…</p></main>
+<footer>
+  <span class="msg" id="footmsg">All changes saved</span>
+  <button class="btn" id="discard" disabled>Discard</button>
+  <button class="btn primary" id="save" disabled>Save</button>
+</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Bridge to Rust. In the app, wry provides window.ipc.postMessage; replies
+// come back through window.cm.onReply / window.cm.onState. Opened in a normal
+// browser (no window.ipc) the page runs against a built-in demo backend.
+// ---------------------------------------------------------------------------
+const cm = {
+  nextId: 1,
+  pending: new Map(),
+  send(cmd, extra = {}) {
+    const id = this.nextId++;
+    const msg = { id, cmd, ...extra };
+    return new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject });
+      if (window.ipc && window.ipc.postMessage) window.ipc.postMessage(JSON.stringify(msg));
+      else demo.handle(msg);
+    });
+  },
+  onReply(r) {
+    const p = this.pending.get(r.id);
+    if (!p) return;
+    this.pending.delete(r.id);
+    r.ok ? p.resolve(r.data) : p.reject(new Error(r.error || "Unknown error"));
+  },
+  onState(s) { applyState(s, false); },
+};
+window.cm = cm;
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+let state = null;      // last state from Rust
+let draft = null;      // editable copy of state.config
+let dirty = false;
+let tab = "general";
+const results = {};    // per-account test/sign-in result text
+
+const TYPES = {
+  alldebrid: { label: "AllDebrid", badge: "b-alldebrid" },
+  gdrive:    { label: "Google Drive", badge: "b-gdrive" },
+  github:    { label: "GitHub", badge: "b-github" },
+  local:     { label: "Local folder", badge: "b-local" },
+};
+
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (sel, root = document) => root.querySelector(sel);
+
+function displayName(p) {
+  return (p.name && p.name.trim()) || TYPES[p.type].label;
+}
+
+function applyState(s, resetDraft) {
+  state = s;
+  if (resetDraft || !dirty || !draft) { draft = clone(s.config); setDirty(false); }
+  $("#ver").textContent = "Version " + s.version;
+  render();
+}
+
+function setDirty(d) {
+  dirty = d;
+  const m = $("#footmsg");
+  m.textContent = d ? "You have unsaved changes" : "All changes saved";
+  m.className = "msg" + (d ? " dirty" : "");
+  $("#save").disabled = !d;
+  $("#discard").disabled = !d;
+}
+
+let toastTimer;
+function toast(text) {
+  const t = $("#toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 4500);
+}
+
+// ---------------------------------------------------------------------------
+// Field binding: inputs carry data-path="mount_point" or "provider.2.api_key"
+// ---------------------------------------------------------------------------
+function getPath(obj, path) {
+  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function setPath(obj, path, value) {
+  const keys = path.split(".");
+  let o = obj;
+  for (const k of keys.slice(0, -1)) o = o[k];
+  o[keys[keys.length - 1]] = value;
+}
+
+function readInput(el) {
+  const kind = el.dataset.kind;
+  if (kind === "bool") return el.checked;
+  if (kind === "number") { const n = parseInt(el.value, 10); return Number.isFinite(n) ? n : 0; }
+  if (kind === "lines") return el.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  if (kind === "optional") return el.value.trim() === "" ? null : el.value;
+  return el.value;
+}
+
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.path || !draft) return;
+  setPath(draft, el.dataset.path, readInput(el));
+  setDirty(true);
+  // Live-update an account's title while its name is typed.
+  const m = el.dataset.path.match(/^provider\.(\d+)\.name$/);
+  if (m) { const t = document.querySelector(`#acct${m[1]} .t`); if (t) t.textContent = displayName(draft.provider[Number(m[1])]); }
+  if (el.dataset.rerender !== undefined) render();
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.type === "radio" && el.dataset.path && draft) {
+    setPath(draft, el.dataset.path, el.value);
+    setDirty(true);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+function field(label, path, opts = {}) {
+  const v = getPath(draft, path);
+  const id = "f_" + path.replace(/\./g, "_");
+  let input;
+  if (opts.kind === "number") {
+    input = `<input type="number" id="${id}" data-path="${path}" data-kind="number" value="${esc(v)}" min="${opts.min ?? 0}" max="${opts.max ?? ""}" style="max-width:140px">${opts.unit ? ` <span class="hint">${opts.unit}</span>` : ""}`;
+  } else if (opts.kind === "select") {
+    input = `<select id="${id}" data-path="${path}" ${opts.kindAttr || ""} style="max-width:200px">${opts.options.map(([val, text]) => `<option value="${esc(val)}" ${String(val) === String(v) ? "selected" : ""}>${esc(text)}</option>`).join("")}</select>`;
+  } else if (opts.kind === "lines") {
+    input = `<textarea id="${id}" data-path="${path}" data-kind="lines" placeholder="${esc(opts.placeholder || "")}">${esc((v || []).join("\n"))}</textarea>`;
+  } else {
+    const type = opts.secret ? "password" : "text";
+    input = `<input type="${type}" id="${id}" data-path="${path}" ${opts.optional ? 'data-kind="optional"' : ""} ${opts.rerender ? "data-rerender" : ""} value="${esc(v ?? "")}" placeholder="${esc(opts.placeholder || "")}" spellcheck="false" autocomplete="off">`;
+  }
+  return `<div class="row"><label class="k" for="${id}">${label}</label><div>${input}${opts.hint ? `<div class="hint">${opts.hint}</div>` : ""}</div></div>`;
+}
+
+function check(label, path, hint) {
+  const id = "c_" + path;
+  return `<label class="check" for="${id}"><input type="checkbox" id="${id}" data-path="${path}" data-kind="bool" ${getPath(draft, path) ? "checked" : ""}><span><b>${label}</b>${hint ? `<div class="hint">${hint}</div>` : ""}</span></label>`;
+}
+
+function banners() {
+  let h = "";
+  if (!state.winfsp_ok) {
+    h += `<div class="banner warn"><div><b>WinFsp is needed to create the drive</b><p>${esc(state.winfsp_detail)}</p><p class="hint">Install it with the default options, then click Check again.</p></div>
+          <div class="btns"><button class="btn primary" data-act="open" data-target="winfsp">Download WinFsp</button><button class="btn" data-act="reload">Check again</button></div></div>`;
+  }
+  if (state.first_run && draft.provider.length === 0) {
+    h += `<div class="banner info"><div><b>Welcome to CloudMount</b><p>Add an account (AllDebrid, Google Drive, GitHub or a local folder), click <b>Save</b>, and the drive appears in File Explorer.</p></div>
+          <button class="btn primary" data-act="tab" data-tab="accounts">Add an account</button></div>`;
+  }
+  if (state.mount_error && !state.mounted) {
+    h += `<div class="banner err"><div><b>The drive is not mounted</b><p class="errors">${esc(state.mount_error)}</p></div><button class="btn" data-act="mount">Try again</button></div>`;
+  }
+  return h;
+}
+
+function renderGeneral() {
+  const letters = state.free_letters.map((l) => [l, l]);
+  if (!letters.some(([l]) => l === draft.mount_point)) letters.unshift([draft.mount_point, draft.mount_point + " (in use)"]);
+  const statusPill = state.mounted
+    ? `<span class="pill on">Mounted</span>`
+    : state.mount_error ? `<span class="pill bad">Error</span>` : `<span class="pill off">Not mounted</span>`;
+  return `
+  <h1>General</h1><p class="sub">Your drive, and how CloudMount starts.</p>
+  ${banners()}
+  <div class="card drive">
+    <div><div class="hint">Drive</div><div class="big">${esc(state.mounted ? state.mount_point : draft.mount_point)} ${statusPill}</div>
+      <div class="hint">${draft.provider.length} account${draft.provider.length === 1 ? "" : "s"} · ${esc(draft.volume_label)}</div></div>
+    <div class="btns">
+      ${state.mounted
+        ? `<button class="btn" data-act="open" data-target="drive">Open in Explorer</button>
+           <button class="btn" data-act="refresh">Refresh folders</button>
+           <button class="btn" data-act="unmount">Unmount</button>`
+        : `<button class="btn primary" data-act="mount" ${state.winfsp_ok && draft.provider.length ? "" : "disabled"}>Mount</button>`}
+    </div>
+  </div>
+  <div class="card"><h2>Drive</h2>
+    ${field("Drive letter", "mount_point", { kind: "select", options: letters, hint: "Free letters on this PC are listed." })}
+    ${field("Drive name", "volume_label", { placeholder: "CloudMount", hint: "Shown next to the letter in File Explorer." })}
+    <div class="row"><span class="k">Options</span><div>
+      ${check("Mount when CloudMount starts", "mount_on_startup")}
+      ${check("Show as a network drive", "network_drive", "Explorer is more careful about previews on network drives. Recommended.")}
+      ${check("Don't make thumbnails of remote files", "mark_offline", "Saves bandwidth when browsing folders of videos. Some copy tools carry the 'offline' flag to the copied file.")}
+    </div></div>
+  </div>
+  <div class="card"><h2>Startup</h2>
+    <label class="check"><input type="checkbox" id="autostart" ${state.autostart ? "checked" : ""}><span><b>Start CloudMount when I sign in to Windows</b><div class="hint">Takes effect immediately.</div></span></label>
+  </div>
+  <div class="card"><h2>Archives (.zip, .7z, .rar)</h2>
+    <div class="radios">
+      ${[["folder", "Open as folders", "Double-click an archive to browse it. Copying it copies its contents. The original file is in the hidden <code>.raw</code> folder at the top of the drive."],
+         ["both", "Show both", "<code>Movie.zip</code> stays a file and <code>Movie.zip (contents)</code> is a folder next to it."],
+         ["file", "Plain files", "Archives are normal files; no browsing inside them."]]
+        .map(([v, t, h]) => `<label><input type="radio" name="am" value="${v}" data-path="archive_mode" ${draft.archive_mode === v ? "checked" : ""}><span><b>${t}</b><div class="hint">${h}</div></span></label>`).join("")}
+    </div>
+  </div>`;
+}
+
+function acctBody(p, i) {
+  const base = "provider." + i + ".";
+  const name = field("Name", base + "name", { optional: true, rerender: false, placeholder: TYPES[p.type].label, hint: "The folder name at the top of the drive." });
+  switch (p.type) {
+    case "alldebrid":
+      return name + field("API key", base + "api_key", { secret: true, hint: `Create one at <a data-act="url" data-url="https://alldebrid.com/apikeys/">alldebrid.com/apikeys</a>.` });
+    case "gdrive": {
+      const signed = state.signed_in[displayName(p)];
+      return name + field("Client ID", base + "client_id", { placeholder: "….apps.googleusercontent.com" })
+        + field("Client secret", base + "client_secret", { secret: true })
+        + `<div class="row"><span class="k">Sign-in</span><div><div class="btns">${signed ? `<span class="pill on">Signed in</span>` : `<span class="pill off">Not signed in</span>`}
+             <button class="btn" data-act="gsignin" data-i="${i}">${signed ? "Sign in again" : "Sign in with Google"}</button></div>
+           <ol class="steps"><li>In <a data-act="url" data-url="https://console.cloud.google.com/apis/library/drive.googleapis.com">Google Cloud Console</a>, create a project and enable the <b>Google Drive API</b>.</li>
+           <li>Under <a data-act="url" data-url="https://console.cloud.google.com/apis/credentials">Credentials</a>, create an <b>OAuth client ID</b> of type <b>Desktop app</b>.</li>
+           <li>Paste the client ID and secret above, then click Sign in. CloudMount only asks for read-only access.</li></ol></div></div>`;
+    }
+    case "github":
+      return name + field("Access token", base + "token", { secret: true, optional: true, placeholder: "Optional", hint: `Shows your own repositories. Create a fine-grained token with read access at <a data-act="url" data-url="https://github.com/settings/tokens">github.com/settings/tokens</a>.` })
+        + field("Extra repositories", base + "repos", { kind: "lines", placeholder: "rust-lang/rust\nowner/repo", hint: "One <code>owner/repo</code> per line." });
+    case "local":
+      return name + `<div class="row"><label class="k" for="f_lp${i}">Folder</label><div><div class="btns" style="max-width:440px">
+          <input type="text" id="f_lp${i}" data-path="${base}path" value="${esc(p.path)}" style="flex:1"><button class="btn" data-act="pick" data-i="${i}">Browse…</button></div>
+          <div class="hint">A folder on this PC. Useful for browsing local archives.</div></div></div>`;
+  }
+  return name;
+}
+
+function renderAccounts() {
+  const list = draft.provider.map((p, i) => `
+    <div class="acct" id="acct${i}">
+      <header><span class="badge ${TYPES[p.type].badge}">${TYPES[p.type].label}</span><span class="t">${esc(displayName(p))}</span>
+        <span class="result ${results[i]?.cls || ""}">${results[i]?.text || ""}</span>
+        <button class="btn" data-act="test" data-i="${i}">Test</button>
+        <button class="btn danger" data-act="remove" data-i="${i}">Remove</button></header>
+      <div class="body">${acctBody(p, i)}</div>
+    </div>`).join("");
+  return `<h1>Accounts</h1><p class="sub">Each account appears as a folder at the top of the drive.</p>
+    ${draft.provider.length ? list : `<div class="empty">No accounts yet. Add one below.</div>`}
+    <div class="card"><h2>Add an account</h2><div class="add">
+      ${Object.entries(TYPES).map(([t, v]) => `<button class="btn" data-act="add" data-type="${t}">+ ${v.label}</button>`).join("")}
+    </div></div>`;
+}
+
+function renderPerformance() {
+  return `<h1>Performance</h1><p class="sub">The defaults suit most connections. Increase read-ahead for smoother 4K streaming.</p>
+  <div class="card"><h2>Streaming and caching</h2>
+    ${field("Memory cache", "cache_memory_mb", { kind: "number", min: 16, max: 65536, unit: "MB", hint: "Recently read data is kept here so seeking back is instant." })}
+    ${field("Block size", "block_size_kb", { kind: "select", options: [[256, "256 KB"], [512, "512 KB"], [1024, "1 MB"], [2048, "2 MB (default)"], [4096, "4 MB"], [8192, "8 MB"]], kindAttr: 'data-kind="number"', hint: "Size of each download request." })}
+    ${field("Read-ahead", "readahead_blocks", { kind: "number", min: 0, max: 128, unit: "blocks", hint: "Blocks fetched ahead while a file is read in order (video playback, copying)." })}
+    ${field("Parallel downloads", "max_connections", { kind: "number", min: 1, max: 64, unit: "connections" })}
+  </div>
+  <div class="card"><h2>Advanced</h2>
+    ${field("Folder cache", "dir_cache_secs", { kind: "number", min: 0, max: 86400, unit: "seconds", hint: "How long folder listings are remembered. Use Refresh folders to see new items sooner." })}
+    ${field("Worker threads", "threads", { kind: "number", min: 2, max: 128, hint: "How many Explorer requests are handled at once." })}
+  </div>`;
+}
+
+function renderAbout() {
+  return `<h1>About</h1><p class="sub">CloudMount ${esc(state.version)}</p>
+  <div class="card"><h2>Files</h2>
+    <div class="row"><span class="k">Settings file</span><div><code>${esc(state.config_path)}</code><div class="btns" style="margin-top:6px"><button class="btn" data-act="open" data-target="config">Open folder</button></div></div></div>
+    <div class="row"><span class="k">Log</span><div><code>${esc(state.log_path)}</code><div class="btns" style="margin-top:6px"><button class="btn" data-act="open" data-target="log">Open log</button></div></div></div>
+  </div>
+  <div class="card"><h2>Components</h2>
+    <div class="row"><span class="k">WinFsp</span><div>${state.winfsp_ok ? `<span class="pill on">OK</span>` : `<span class="pill bad">Missing</span>`} <span class="hint">${esc(state.winfsp_detail)}</span></div></div>
+  </div>`;
+}
+
+function render() {
+  if (!state || !draft) return;
+  // Keep focus and caret across re-renders.
+  const active = document.activeElement;
+  const focusId = active && active.id;
+  const caret = active && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
+  const scroll = $("#main").scrollTop;
+
+  const html = { general: renderGeneral, accounts: renderAccounts, performance: renderPerformance, about: renderAbout }[tab]();
+  $("#main").innerHTML = html;
+  document.querySelectorAll("nav button[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+
+  $("#main").scrollTop = scroll;
+  if (focusId) {
+    const el = document.getElementById(focusId);
+    if (el) { el.focus(); if (caret && el.setSelectionRange) try { el.setSelectionRange(caret[0], caret[1]); } catch (_) {} }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+function busy(btn, on, label) {
+  if (!btn) return;
+  if (on) { btn.dataset.label = btn.innerHTML; btn.innerHTML = `<span class="spin"></span> ${label || ""}`; btn.disabled = true; }
+  else { btn.innerHTML = btn.dataset.label || btn.innerHTML; btn.disabled = false; }
+}
+
+async function call(btn, label, cmd, extra) {
+  busy(btn, true, label);
+  try { return await cm.send(cmd, extra); }
+  finally { busy(btn, false); }
+}
+
+const NEW = {
+  alldebrid: () => ({ type: "alldebrid", name: null, api_key: "" }),
+  gdrive: () => ({ type: "gdrive", name: null, client_id: "", client_secret: "" }),
+  github: () => ({ type: "github", name: null, token: null, repos: [] }),
+  local: () => ({ type: "local", name: null, path: "" }),
+};
+
+document.addEventListener("click", async (e) => {
+  const navBtn = e.target.closest("nav button[data-tab]");
+  if (navBtn) { tab = navBtn.dataset.tab; render(); return; }
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act;
+  const i = el.dataset.i !== undefined ? Number(el.dataset.i) : null;
+  try {
+    switch (act) {
+      case "tab": tab = el.dataset.tab; render(); break;
+      case "url": cm.send("open", { target: "url:" + el.dataset.url }); break;
+      case "open": cm.send("open", { target: el.dataset.target }); break;
+      case "reload": applyState(await call(el, "Checking", "get_state"), false); break;
+      case "mount":
+        if (dirty) { toast("Save your changes first."); break; }
+        applyState(await call(el, "Mounting", "mount"), false); toast("Drive mounted."); break;
+      case "unmount": applyState(await call(el, "Unmounting", "unmount"), false); break;
+      case "refresh": toast(await call(el, "", "refresh")); break;
+      case "add":
+        draft.provider.push(NEW[el.dataset.type]());
+        setDirty(true); render();
+        document.getElementById("acct" + (draft.provider.length - 1))?.scrollIntoView({ behavior: "smooth" });
+        break;
+      case "remove":
+        if (!confirm(`Remove ${displayName(draft.provider[i])}? This takes effect when you save.`)) break;
+        draft.provider.splice(i, 1);
+        for (const k of Object.keys(results)) delete results[k];
+        setDirty(true); render(); break;
+      case "test": {
+        results[i] = { cls: "", text: "" }; render();
+        const btn = document.querySelector(`[data-act="test"][data-i="${i}"]`);
+        try { results[i] = { cls: "ok", text: "✓ " + await call(btn, "Testing", "test_provider", { provider: draft.provider[i] }) }; }
+        catch (err) { results[i] = { cls: "err", text: "✗ " + err.message }; }
+        render(); break;
+      }
+      case "gsignin": {
+        toast("Your browser will open. Sign in there, then come back here.");
+        try { toast(await call(el, "Waiting for browser", "google_sign_in", { provider: draft.provider[i] })); }
+        catch (err) { toast("Sign-in failed: " + err.message); }
+        break;
+      }
+      case "pick": {
+        const path = await call(el, "", "pick_folder");
+        if (path) { draft.provider[i].path = path; setDirty(true); render(); }
+        break;
+      }
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+});
+
+document.addEventListener("change", async (e) => {
+  if (e.target.id !== "autostart") return;
+  try { applyState(await cm.send("set_autostart", { enabled: e.target.checked }), false); toast(e.target.checked ? "CloudMount will start with Windows." : "CloudMount won't start with Windows."); }
+  catch (err) { toast(err.message); e.target.checked = !e.target.checked; }
+});
+
+$("#save").addEventListener("click", async (e) => {
+  // Store empty names as "not set" so the default name is used.
+  for (const p of draft.provider) if (p.name !== null && p.name !== undefined && String(p.name).trim() === "") p.name = null;
+  try {
+    const s = await call(e.target, "Saving", "save", { config: draft });
+    applyState(s, true);
+    toast(s.mounted ? `Saved. Drive is mounted at ${s.mount_point}.` : (s.mount_error ? "Saved, but the drive could not be mounted." : "Saved."));
+  } catch (err) {
+    toast("Not saved:\n" + err.message);
+  }
+});
+
+$("#discard").addEventListener("click", () => { draft = clone(state.config); setDirty(false); render(); });
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (dirty) $("#save").click(); }
+});
+
+// ---------------------------------------------------------------------------
+// Demo backend (only used when opened outside the app)
+// ---------------------------------------------------------------------------
+const demo = {
+  state: {
+    config: { mount_point: "M:", volume_label: "CloudMount", network_drive: true, mark_offline: false, archive_mode: "folder",
+      cache_memory_mb: 512, block_size_kb: 2048, readahead_blocks: 6, max_connections: 12, dir_cache_secs: 60, threads: 16, mount_on_startup: true,
+      provider: [ { type: "alldebrid", name: "AllDebrid", api_key: "demo-key" }, { type: "gdrive", name: null, client_id: "", client_secret: "" } ] },
+    config_path: "C:\\Users\\you\\AppData\\Roaming\\cloudmount\\config.toml", log_path: "C:\\Users\\you\\AppData\\Roaming\\cloudmount\\cloudmount.log",
+    first_run: false, mounted: false, mount_point: null, mount_error: null, winfsp_ok: true, winfsp_detail: "WinFsp found (C:\\Program Files (x86)\\WinFsp\\bin\\winfsp-x64.dll)",
+    autostart: false, free_letters: ["D:", "E:", "M:", "X:", "Z:"], signed_in: { "Google Drive": false }, version: "demo",
+  },
+  handle(msg) {
+    const s = this.state;
+    const reply = (ok, data) => setTimeout(() => cm.onReply(ok ? { id: msg.id, ok: true, data } : { id: msg.id, ok: false, error: data }), 350);
+    switch (msg.cmd) {
+      case "get_state": return reply(true, clone(s));
+      case "save": s.config = clone(msg.config); s.first_run = false; return reply(true, clone(s));
+      case "mount": s.mounted = true; s.mount_point = s.config.mount_point; return reply(true, clone(s));
+      case "unmount": s.mounted = false; s.mount_point = null; return reply(true, clone(s));
+      case "refresh": return reply(true, "Folder listings refreshed.");
+      case "test_provider": return msg.provider.type === "alldebrid" && msg.provider.api_key ? reply(true, "Connected: 4 ready magnets") : reply(false, "AllDebrid AUTH_BAD_APIKEY: The auth apikey is invalid");
+      case "google_sign_in": s.signed_in[displayName(msg.provider)] = true; return reply(true, "Signed in to Google Drive.");
+      case "set_autostart": s.autostart = msg.enabled; return reply(true, clone(s));
+      case "pick_folder": return reply(true, "D:\\Archives");
+      default: return reply(true, null);
+    }
+  },
+};
+
+cm.send("get_state").then((s) => applyState(s, true)).catch((e) => { $("#main").innerHTML = `<p class="errors">${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>

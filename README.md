@@ -94,7 +94,7 @@ winget install JRSoftware.InnoSetup        # once
 powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1
 ```
 
-The script builds the release binaries. It then downloads the WinFsp installer and checks its SHA-256 before bundling it (use `-NoWinFsp` for a smaller installer without it). Finally it compiles `installer\cloudmount.iss` with Inno Setup.
+The script builds the release binaries in `C:\Users\Public\cloudmount-build` (change it with `-BuildDir`). Compilers embed source paths in the exe, so building outside your user folder keeps your Windows username out of it; the script checks this and stops if it finds your user folder path. The folder is kept to speed up later builds and is safe to delete. It then downloads the WinFsp installer and checks its SHA-256 before bundling it (use `-NoWinFsp` for a smaller installer without it). Finally it compiles `installer\cloudmount.iss` with Inno Setup.
 
 The installer:
 - installs to `C:\Program Files\CloudMount`, with a Start menu shortcut and an optional desktop shortcut

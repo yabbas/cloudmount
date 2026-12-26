@@ -5,6 +5,10 @@
 #ifndef AppVersion
   #define AppVersion "0.1.0"
 #endif
+; Where the release binaries are; build-installer.ps1 passes its own build folder.
+#ifndef BinDir
+  #define BinDir "..\target\release"
+#endif
 #define AppName "CloudMount"
 #define AppExe "CloudMount.exe"
 #define RunKey "Software\Microsoft\Windows\CurrentVersion\Run"
@@ -47,8 +51,8 @@ Name: "autostart"; Description: "Start CloudMount when I sign in to Windows"; Gr
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\target\release\CloudMount.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\target\release\cloudmount-cli.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BinDir}\CloudMount.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#BinDir}\cloudmount-cli.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 #if BundleWinFsp
 Source: "deps\winfsp.msi"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: WinFspMissing
